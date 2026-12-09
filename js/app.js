@@ -104,6 +104,14 @@
     $('menuCategorias').innerHTML = '<a href="#productos" data-cat="">Todo</a>' + cats.map(function (c) {
       return '<a href="#productos" data-cat="' + esc(c) + '">' + esc(c) + '</a>';
     }).join('');
+    $('megaGrid').innerHTML =
+      '<a href="#productos" class="mega__item mega__item--todo" data-cat="">' + iconoCategoria('') +
+        '<div><strong>Ver todo</strong><span>' + productos.length + ' repuestos</span></div></a>' +
+      cats.map(function (c) {
+        return '<a href="#productos" class="mega__item" data-cat="' + esc(c) + '">' + iconoCategoria(c) +
+          '<div><strong>' + esc(c) + '</strong><span>' + conteo[c] + (conteo[c] === 1 ? ' repuesto' : ' repuestos') + '</span></div></a>';
+      }).join('');
+    actualizarFlechas();
     $('gridCategorias').innerHTML = cats.map(function (c) {
       return '<a href="#productos" class="cat" data-cat="' + esc(c) + '">' + iconoCategoria(c) +
         '<strong>' + esc(c) + '</strong><span>' + conteo[c] + ' productos</span></a>';
@@ -252,9 +260,41 @@
   }
 
   function marcarMenu(cat) {
-    Array.prototype.forEach.call(document.querySelectorAll('#menuCategorias a'), function (a) {
+    Array.prototype.forEach.call(document.querySelectorAll('#menuCategorias a, #megaGrid a'), function (a) {
       a.classList.toggle('activo', a.getAttribute('data-cat') === cat);
     });
+  }
+
+  // ---------- Menú de categorías del encabezado ----------
+  function abrirMega(abrir) {
+    $('megaMenu').hidden = !abrir;
+    $('btnCategorias').setAttribute('aria-expanded', abrir ? 'true' : 'false');
+  }
+  // Muestra las flechas ‹ › solo si la barra roja tiene categorías fuera de la vista.
+  function actualizarFlechas() {
+    var m = $('menuCategorias');
+    $('menuIzq').hidden = m.scrollLeft <= 2;
+    $('menuDer').hidden = m.scrollLeft + m.clientWidth >= m.scrollWidth - 2;
+  }
+  function iniciarMenu() {
+    $('btnCategorias').addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      abrirMega($('megaMenu').hidden);
+    });
+    // Al elegir una categoría del panel, se cierra (el filtro lo aplica el manejador general de [data-cat]).
+    $('megaMenu').addEventListener('click', function (ev) {
+      if (ev.target.closest('[data-cat]')) abrirMega(false);
+    });
+    document.addEventListener('click', function (ev) {
+      if (!$('megaMenu').hidden && !ev.target.closest('#megaMenu, #btnCategorias')) abrirMega(false);
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !$('megaMenu').hidden) { abrirMega(false); $('btnCategorias').focus(); }
+    });
+    $('menuIzq').addEventListener('click', function () { $('menuCategorias').scrollBy({ left: -320 }); });
+    $('menuDer').addEventListener('click', function () { $('menuCategorias').scrollBy({ left: 320 }); });
+    $('menuCategorias').addEventListener('scroll', actualizarFlechas, { passive: true });
+    window.addEventListener('resize', actualizarFlechas);
   }
 
   // Guarda los filtros en la URL (para compartir un link de búsqueda)
@@ -357,6 +397,7 @@
     var t; $('q').addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { aplicar(); }, 250); });
     $('limpiar').addEventListener('click', limpiar);
     $('verMas').addEventListener('click', function () { pintarMas(); seguir('ver_mas'); });
+    iniciarMenu();
 
     document.addEventListener('click', function (ev) {
       // Consultas por WhatsApp (botón flotante, "Consultar precio", sin resultados)
