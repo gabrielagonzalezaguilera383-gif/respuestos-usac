@@ -75,6 +75,13 @@ button, input, select { font: inherit; color: inherit; }
 .mega__item strong { display: block; font-weight: 600; line-height: 1.2; }
 .mega__item span { font-size: 13px; color: var(--gris-600); }
 .mega__item--todo { border: 1.5px solid var(--gris-300); }
+/* En celular: solo el botón Categorías (sin la barra deslizable) */
+@media (max-width: 760px) {
+  .menu__in, .menu__flecha { display: none !important; }
+  .menu__barra { padding: 0; }
+  .menu__todas { flex: 1; justify-content: center; margin: 0; background: var(--rojo); }
+  .menu__todas:hover, .menu__todas[aria-expanded="true"] { background: var(--rojo-osc); }
+}
 
 /* ---------- Hero ---------- */
 .hero { position: relative; color: #fff; overflow: hidden;
