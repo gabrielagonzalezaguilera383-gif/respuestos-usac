@@ -44,10 +44,13 @@ python -m http.server 8080
 
 y abre http://localhost:8080
 
-## Paso 4 — Publicarla en internet (gratis)
+## Paso 4 — Publicación (ya está hecha)
 
-**Netlify Drop:** entra a https://app.netlify.com/drop y arrastra la carpeta completa `REPUESTOS USAC`.
-Te da una dirección tipo `repuestos-usac.netlify.app`. Después puedes conectar un dominio propio (ej. `repuestosusac.cl`).
+- **Web:** https://repuestos-usac.netlify.app — **Panel:** https://repuestos-usac.netlify.app/admin.html
+- **Código:** GitHub `gabrielagonzalezaguilera383-gif/respuestos-usac` (rama `main`).
+- **Netlify está conectado a GitHub:** cada cambio que se sube a `main` se publica solo en ~1 minuto.
+  `netlify.toml` hace que solo se publiquen los archivos de la web (nunca `apps-script/`, estas instrucciones ni `CLAUDE.md`).
+- Después puedes conectar un dominio propio (ej. `repuestosusac.cl`) en Netlify → Domain management.
 
 ---
 
