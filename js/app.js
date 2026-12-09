@@ -61,20 +61,38 @@
   }
 
   // ---------- Carga de datos ----------
+  // El catálogo se guarda en el teléfono: la próxima visita se muestra al instante
+  // y se actualiza en segundo plano con lo último de la Sheet.
+  var CLAVE_CATALOGO = 'usac_catalogo';
+  function mostrarCatalogo(data, primeraVez) {
+    productos = (data.productos || []).map(preparar);
+    iniciarFiltros();
+    if (primeraVez) leerUrl();
+    aplicar();
+  }
   function cargar() {
-    $('gridProductos').innerHTML = Array(8).join('<div class="card card--cargando"></div>');
     var url = T.urlDatos || 'data/muestra.json';
+    var guardado = null, texto = null;
+    try { texto = localStorage.getItem(CLAVE_CATALOGO); guardado = texto && JSON.parse(texto); } catch (e) { guardado = null; }
+    if (guardado && T.urlDatos) mostrarCatalogo(guardado, true);
+    else $('gridProductos').innerHTML = Array(8).join('<div class="card card--cargando"></div>');
+
     fetch(url, { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(function (data) {
-        productos = (data.productos || []).map(preparar);
-        if (!T.urlDatos) mostrarAviso('Estás viendo <b>datos de muestra</b>. Para conectar tu Google Sheet, pega la URL del Apps Script en <code>js/config.js</code>.');
-        iniciarFiltros();
-        leerUrl();
-        aplicar();
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function (nuevo) {
+        if (guardado && nuevo === texto) return; // sin cambios
+        var data = JSON.parse(nuevo);
+        if (T.urlDatos) { try { localStorage.setItem(CLAVE_CATALOGO, nuevo); } catch (e) { /* lleno: no importa */ } }
+        else mostrarAviso('Estás viendo <b>datos de muestra</b>. Para conectar tu Google Sheet, pega la URL del Apps Script en <code>js/config.js</code>.');
+        var y = window.scrollY, conMas = mostrados;
+        mostrarCatalogo(data, !guardado);
+        // si ya estaba mirando productos, no lo devolvemos al inicio de la lista
+        while (guardado && mostrados < conMas && mostrados < filtrados.length) pintarMas();
+        if (guardado) window.scrollTo({ top: y });
       })
       .catch(function (err) {
         console.error(err);
+        if (guardado) return; // seguimos mostrando el catálogo guardado
         $('gridProductos').innerHTML = '';
         mostrarAviso('No pudimos cargar los productos. Escríbenos por <a href="' + waUrl() + '" target="_blank" rel="noopener">WhatsApp</a> y te ayudamos.');
       });
@@ -234,7 +252,7 @@
     if (p.oem) meta.push('<li><span>OEM</span>' + esc(p.oem) + '</li>');
     if (p.marca) meta.push('<li><span>Marca</span>' + esc(p.marca) + (p.origen && p.origen !== p.marca ? ' · ' + esc(p.origen) : '') + '</li>');
     var boton = p.precio > 0
-      ? '<button class="btn btn--rojo btn--sm" data-agregar="' + esc(p.id) + '">Agregar al carrito</button>'
+      ? '<button class="btn btn--rojo btn--sm" data-agregar="' + esc(p.id) + '" aria-label="Agregar al carrito: ' + esc(p.nombre) + '">+ Agregar</button>'
       : '<a class="btn btn--negro btn--sm" target="_blank" rel="noopener" href="' + esc(waUrl('Hola ' + T.nombre + ', quiero el precio de: ' + p.nombre + (p.oem ? ' (OEM ' + p.oem + ')' : ''))) + '">Consultar precio</a>';
 
     return '<article class="card">' +
@@ -260,16 +278,20 @@
   }
 
   function marcarMenu(cat) {
-    Array.prototype.forEach.call(document.querySelectorAll('#menuCategorias a, #megaGrid a'), function (a) {
+    Array.prototype.forEach.call(document.querySelectorAll('#menuCategorias a, #megaGrid a, #gridCategorias a'), function (a) {
       a.classList.toggle('activo', a.getAttribute('data-cat') === cat);
     });
   }
 
   // ---------- Menú de categorías del encabezado ----------
+  var esCelular = window.matchMedia('(max-width: 767px)');
   function abrirMega(abrir) {
     $('megaMenu').hidden = !abrir;
-    $('btnCategorias').setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    todos('.js-abrir-categorias[aria-expanded]').forEach(function (b) { b.setAttribute('aria-expanded', abrir ? 'true' : 'false'); });
+    document.body.classList.toggle('sin-scroll', abrir && esCelular.matches);
+    if (abrir && esCelular.matches) $('cerrarMega').focus();
   }
+  function todos(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
   // Muestra las flechas ‹ › solo si la barra roja tiene categorías fuera de la vista.
   function actualizarFlechas() {
     var m = $('menuCategorias');
@@ -277,19 +299,22 @@
     $('menuDer').hidden = m.scrollLeft + m.clientWidth >= m.scrollWidth - 2;
   }
   function iniciarMenu() {
-    $('btnCategorias').addEventListener('click', function (ev) {
-      ev.stopPropagation();
-      abrirMega($('megaMenu').hidden);
+    todos('.js-abrir-categorias').forEach(function (b) {
+      b.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        abrirMega($('megaMenu').hidden);
+      });
     });
+    $('cerrarMega').addEventListener('click', function () { abrirMega(false); });
     // Al elegir una categoría del panel, se cierra (el filtro lo aplica el manejador general de [data-cat]).
     $('megaMenu').addEventListener('click', function (ev) {
       if (ev.target.closest('[data-cat]')) abrirMega(false);
     });
     document.addEventListener('click', function (ev) {
-      if (!$('megaMenu').hidden && !ev.target.closest('#megaMenu, #btnCategorias')) abrirMega(false);
+      if (!$('megaMenu').hidden && !ev.target.closest('#megaMenu .mega__head, #megaMenu .contenedor, .js-abrir-categorias')) abrirMega(false);
     });
     document.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape' && !$('megaMenu').hidden) { abrirMega(false); $('btnCategorias').focus(); }
+      if (ev.key === 'Escape' && !$('megaMenu').hidden) abrirMega(false);
     });
     $('menuIzq').addEventListener('click', function () { $('menuCategorias').scrollBy({ left: -320 }); });
     $('menuDer').addEventListener('click', function () { $('menuCategorias').scrollBy({ left: 320 }); });
@@ -331,14 +356,16 @@
     guardarCarro();
     seguir('agregar', { producto_id: p.id, producto: p.nombre, categoria: p.categoria, valor: p.precio, cantidad: 1 });
     toast('Agregado al carrito');
-    var b = $('abrirCarro'); b.classList.remove('rebote'); void b.offsetWidth; b.classList.add('rebote');
+    todos('.js-btn-carro').forEach(function (b) { b.classList.remove('rebote'); void b.offsetWidth; b.classList.add('rebote'); });
   }
   function total() { return carro.reduce(function (s, x) { return s + x.precio * x.cant; }, 0); }
 
   function pintarCarro() {
     var n = carro.reduce(function (s, x) { return s + x.cant; }, 0);
-    $('carroN').textContent = n;
-    $('carroN').classList.toggle('btn-carro__n--ver', n > 0);
+    todos('.js-carro-n').forEach(function (el) {
+      el.textContent = n;
+      el.classList.toggle('btn-carro__n--ver', n > 0);
+    });
     $('carroTotal').textContent = clp.format(total());
     $('enviarWa').disabled = !carro.length;
     $('vaciarCarro').hidden = !carro.length;
@@ -378,23 +405,32 @@
     return lineas.join('\n');
   }
 
+  var focoAntes = null;
   function abrirCarro(abrir) {
+    var estaba = $('carro').classList.contains('carro--abierto');
+    if (abrir === estaba) return;
+    if (abrir) { focoAntes = document.activeElement; abrirMega(false); }
     $('carro').classList.toggle('carro--abierto', abrir);
     $('carro').setAttribute('aria-hidden', abrir ? 'false' : 'true');
     $('velo').hidden = !abrir;
     document.body.classList.toggle('sin-scroll', abrir);
+    if (abrir) setTimeout(function () { $('cerrarCarro').focus(); }, 50);
+    else if (focoAntes && focoAntes.focus) focoAntes.focus();
   }
 
   // ---------- Eventos ----------
   function eventos() {
     $('formFiltros').addEventListener('submit', function (ev) { ev.preventDefault(); $('qTop').value = $('q').value; aplicar(true); });
-    $('formTop').addEventListener('submit', function (ev) { ev.preventDefault(); $('q').value = $('qTop').value; aplicar(true); });
+    $('formTop').addEventListener('submit', function (ev) { ev.preventDefault(); $('q').value = $('qTop').value; $('qTop').blur(); aplicar(true); });
+    var tTop; $('qTop').addEventListener('input', function () {
+      clearTimeout(tTop);
+      tTop = setTimeout(function () { $('q').value = $('qTop').value; aplicar(); }, 300);
+    });
     $('fMarca').addEventListener('change', function () { $('fModelo').value = ''; actualizarModelos(); actualizarAnios(); aplicar(); });
     $('fModelo').addEventListener('change', function () { actualizarAnios(); aplicar(); });
     $('fAnio').addEventListener('change', function () { aplicar(); });
     $('fCategoria').addEventListener('change', function () { aplicar(); });
     $('orden').addEventListener('change', function () { aplicar(); });
-    var t; $('q').addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { aplicar(); }, 250); });
     $('limpiar').addEventListener('click', limpiar);
     $('verMas').addEventListener('click', function () { pintarMas(); seguir('ver_mas'); });
     iniciarMenu();
@@ -432,9 +468,16 @@
     });
 
     $('abrirCarro').addEventListener('click', function () { abrirCarro(true); seguir('abrir_carro'); });
+    $('navCarro').addEventListener('click', function () { abrirCarro(true); seguir('abrir_carro'); });
+    $('navInicio').addEventListener('click', function (ev) { ev.preventDefault(); abrirMega(false); window.scrollTo({ top: 0 }); });
+    $('navBuscar').addEventListener('click', function () {
+      abrirMega(false);
+      window.scrollTo({ top: 0 });
+      $('qTop').focus();
+    });
     $('cerrarCarro').addEventListener('click', function () { abrirCarro(false); });
     $('velo').addEventListener('click', function () { abrirCarro(false); });
-    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') abrirCarro(false); });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && $('carro').classList.contains('carro--abierto')) abrirCarro(false); });
     $('vaciarCarro').addEventListener('click', function () { carro = []; guardarCarro(); });
     $('enviarWa').addEventListener('click', function () {
       if (!carro.length) return;
