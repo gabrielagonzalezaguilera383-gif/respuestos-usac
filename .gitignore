@@ -1,0 +1,5 @@
+# Carpeta temporal para subir a mano a Netlify
+publicar/
+dist/
+# Configuración local de Claude
+.claude/settings.local.json

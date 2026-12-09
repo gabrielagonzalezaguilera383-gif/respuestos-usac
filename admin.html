@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Panel de control | REPUESTOS USAC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css?v=3">
+  <link rel="stylesheet" href="css/panel.css?v=3">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111214'/%3E%3Cpath d='M8 22V14M14 22V9M20 22v-6M26 22V11' stroke='%23d71920' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body class="panel">
+
+  <!-- ===== Login ===== -->
+  <section class="login" id="login" hidden>
+    <form class="login__card" id="formLogin">
+      <a href="index.html" class="logo"><span class="logo__marca">REPUESTOS</span><span class="logo__usac">USAC</span></a>
+      <h1>Panel de control</h1>
+      <label class="campo"><span>Clave del panel</span><input type="password" id="clave" autocomplete="current-password" required></label>
+      <label class="recordar"><input type="checkbox" id="recordar"> Recordar en este equipo</label>
+      <button class="btn btn--rojo" type="submit" id="btnEntrar">Entrar</button>
+      <p class="login__error" id="loginError" role="alert"></p>
+    </form>
+  </section>
+
+  <!-- ===== Panel ===== -->
+  <div id="app" hidden>
+    <header class="p-header">
+      <div class="contenedor p-header__in">
+        <a href="index.html" class="logo" title="Ver tienda"><span class="logo__marca">REPUESTOS</span><span class="logo__usac">USAC</span></a>
+        <span class="p-badge">Panel</span>
+        <div class="p-header__der">
+          <span class="p-act" id="actualizado"></span>
+          <button class="p-btn" id="btnActualizar" title="Actualizar datos">↻ Actualizar</button>
+          <button class="p-btn p-btn--sec" id="btnSalir">Salir</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="contenedor p-main">
+      <!-- Filtros de fecha -->
+      <div class="p-filtros" role="group" aria-label="Período">
+        <div class="seg" id="rangos">
+          <button data-rango="hoy">Hoy</button>
+          <button data-rango="7">7 días</button>
+          <button data-rango="30" class="activo">30 días</button>
+          <button data-rango="90">90 días</button>
+          <button data-rango="mes">Este mes</button>
+        </div>
+        <div class="p-fechas">
+          <input type="date" id="desde" aria-label="Desde"> <span>a</span> <input type="date" id="hasta" aria-label="Hasta">
+        </div>
+      </div>
+
+      <div class="p-aviso" id="aviso" hidden></div>
+
+      <!-- KPIs -->
+      <h2 class="p-titulo">Ventas</h2>
+      <div class="kpis" id="kpisVentas"></div>
+      <h2 class="p-titulo">Tráfico y conversión</h2>
+      <div class="kpis" id="kpisTrafico"></div>
+
+      <!-- Funnel -->
+      <section class="p-card">
+        <div class="p-card__head">
+          <h2>Funnel de conversión</h2>
+          <p>Sesiones que llegaron a cada paso. "Compraron" = pedidos marcados como <b>Vendido</b>.</p>
+        </div>
+        <div class="funnel" id="funnel"></div>
+      </section>
+
+      <!-- Series diarias -->
+      <div class="p-grid2">
+        <section class="p-card">
+          <div class="p-card__head"><h2>Visitas por día</h2></div>
+          <div class="chart" id="chVisitas"></div>
+        </section>
+        <section class="p-card">
+          <div class="p-card__head"><h2>Monto vendido por día</h2></div>
+          <div class="chart" id="chVentas"></div>
+        </section>
+      </div>
+      <div class="p-grid2">
+        <section class="p-card">
+          <div class="p-card__head"><h2>Pedidos enviados por día</h2></div>
+          <div class="chart" id="chPedidos"></div>
+        </section>
+        <section class="p-card">
+          <div class="p-card__head"><h2>Monto cotizado por día</h2></div>
+          <div class="chart" id="chCotizado"></div>
+        </section>
+      </div>
+
+      <!-- Rankings -->
+      <h2 class="p-titulo">Productos y categorías</h2>
+      <div class="p-grid3" id="rkProductos"></div>
+      <h2 class="p-titulo">Búsquedas y demanda</h2>
+      <div class="p-grid3" id="rkBusquedas"></div>
+      <h2 class="p-titulo">Origen del tráfico</h2>
+      <div class="p-grid3" id="rkOrigen"></div>
+
+      <!-- Pedidos -->
+      <section class="p-card" id="seccionPedidos">
+        <div class="p-card__head p-card__head--fila">
+          <div>
+            <h2>Pedidos</h2>
+            <p>Marca cada pedido cuando se cierre por WhatsApp. Si el monto final cambió (descuento, despacho), escríbelo.</p>
+          </div>
+          <div class="seg seg--chico" id="filtroEstado">
+            <button data-estado="" class="activo">Todos</button>
+            <button data-estado="Pendiente">Pendientes</button>
+            <button data-estado="Vendido">Vendidos</button>
+            <button data-estado="Perdido">Perdidos</button>
+          </div>
+        </div>
+        <div id="pedidos"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="p-tip" id="tip" role="tooltip" hidden></div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="js/config.js?v=3"></script>
+  <script src="js/panel.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>REPUESTOS USAC | Repuestos automotrices</title>
+  <meta name="description" content="Repuestos automotrices: radiadores, embragues, distribución, frenos, ópticos y más. Busca por marca, modelo y año y cotiza por WhatsApp.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css?v=2">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23d71920'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='900' font-size='15' fill='white' text-anchor='middle'%3EU%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+  <!-- Barra superior -->
+  <div class="topbar">
+    <div class="contenedor topbar__in">
+      <span class="topbar__eslogan" data-tienda="eslogan"></span>
+      <div class="topbar__links">
+        <span data-tienda="horario"></span>
+        <a href="#" class="js-wa-link">WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Encabezado -->
+  <header class="header">
+    <div class="contenedor header__in">
+      <a href="#" class="logo" aria-label="Inicio">
+        <span class="logo__marca">REPUESTOS</span><span class="logo__usac">USAC</span>
+      </a>
+
+      <form class="buscador-top" role="search" id="formTop">
+        <input type="search" id="qTop" placeholder="Buscar repuesto, modelo o código OEM…" aria-label="Buscar">
+        <button type="submit" aria-label="Buscar">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/></svg>
+        </button>
+      </form>
+
+      <button class="btn-carro" id="abrirCarro" aria-label="Abrir carrito">
+        <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5.2 4l.6 3H21l-2 8H7.3L4.4 2H1v2h2.2z"/></svg>
+        <span class="btn-carro__txt">Carrito</span>
+        <span class="btn-carro__n" id="carroN">0</span>
+      </button>
+    </div>
+
+    <nav class="menu">
+      <div class="contenedor menu__in" id="menuCategorias"></div>
+    </nav>
+  </header>
+
+  <!-- Hero + buscador por vehículo -->
+  <section class="hero">
+    <div class="contenedor hero__in">
+      <div class="hero__txt">
+        <p class="hero__kicker">Busca tu repuesto en línea</p>
+        <h1>El repuesto exacto para <span>tu auto</span></h1>
+        <p>Elige marca, modelo y año, agrega al carrito y envíanos tu pedido por WhatsApp. Te confirmamos stock y despacho al tiro.</p>
+      </div>
+
+      <form class="filtros" id="formFiltros">
+        <h2>Busca por vehículo</h2>
+        <label class="campo campo--full">
+          <span>Repuesto o código OEM</span>
+          <input type="search" id="q" placeholder="Ej: kit embrague, 31210-0K040">
+        </label>
+        <label class="campo">
+          <span>Marca</span>
+          <select id="fMarca"><option value="">Todas</option></select>
+        </label>
+        <label class="campo">
+          <span>Modelo</span>
+          <select id="fModelo" disabled><option value="">Todos</option></select>
+        </label>
+        <label class="campo">
+          <span>Año</span>
+          <select id="fAnio"><option value="">Todos</option></select>
+        </label>
+        <label class="campo">
+          <span>Categoría</span>
+          <select id="fCategoria"><option value="">Todas</option></select>
+        </label>
+        <div class="filtros__acciones">
+          <button type="submit" class="btn btn--rojo">Buscar repuestos</button>
+          <button type="button" class="btn btn--link" id="limpiar">Limpiar filtros</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Beneficios -->
+  <section class="beneficios">
+    <div class="contenedor beneficios__in">
+      <div><strong>Despacho a todo Chile</strong><span>Enviamos por courier a tu región</span></div>
+      <div><strong>Código OEM</strong><span>Compara con el número original</span></div>
+      <div><strong>Atención por WhatsApp</strong><span>Te asesoramos antes de comprar</span></div>
+      <div><strong>Repuestos nuevos</strong><span>Marcas reconocidas</span></div>
+    </div>
+  </section>
+
+  <!-- Categorías -->
+  <section class="seccion" id="categorias">
+    <div class="contenedor">
+      <h2 class="titulo-seccion">Categorías</h2>
+      <div class="grid-categorias" id="gridCategorias"></div>
+    </div>
+  </section>
+
+  <!-- Productos -->
+  <section class="seccion seccion--gris" id="productos">
+    <div class="contenedor">
+      <div class="barra-resultados">
+        <h2 class="titulo-seccion" id="tituloResultados">Productos</h2>
+        <div class="barra-resultados__der">
+          <span id="conteo" class="conteo"></span>
+          <select id="orden" aria-label="Ordenar">
+            <option value="">Ordenar: relevancia</option>
+            <option value="asc">Precio: menor a mayor</option>
+            <option value="desc">Precio: mayor a menor</option>
+            <option value="az">Nombre: A–Z</option>
+          </select>
+        </div>
+      </div>
+      <div id="chips" class="chips"></div>
+      <div id="aviso" class="aviso" hidden></div>
+      <div class="grid-productos" id="gridProductos" aria-live="polite"></div>
+      <div class="mas"><button class="btn btn--negro" id="verMas" hidden>Ver más productos</button></div>
+    </div>
+  </section>
+
+  <!-- Cómo comprar -->
+  <section class="seccion" id="como-comprar">
+    <div class="contenedor">
+      <h2 class="titulo-seccion">¿Cómo comprar?</h2>
+      <ol class="pasos">
+        <li><b>1</b><strong>Busca</strong><span>Filtra por marca, modelo, año o código OEM.</span></li>
+        <li><b>2</b><strong>Agrega al carrito</strong><span>Suma todos los repuestos que necesitas.</span></li>
+        <li><b>3</b><strong>Envía por WhatsApp</strong><span>Tu pedido llega listo a nuestro WhatsApp.</span></li>
+        <li><b>4</b><strong>Confirmamos y despachamos</strong><span>Te confirmamos stock, pago y envío.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Pie -->
+  <footer class="footer">
+    <div class="contenedor footer__in">
+      <div>
+        <a href="#" class="logo logo--pie"><span class="logo__marca">REPUESTOS</span><span class="logo__usac">USAC</span></a>
+        <p data-tienda="eslogan"></p>
+      </div>
+      <div>
+        <h3>Contacto</h3>
+        <ul class="footer__lista" id="footerContacto"></ul>
+      </div>
+      <div>
+        <h3>Categorías</h3>
+        <ul class="footer__lista" id="footerCategorias"></ul>
+      </div>
+    </div>
+    <div class="footer__copy"><div class="contenedor">© <span id="anio"></span> REPUESTOS USAC. Precios en pesos chilenos, IVA incluido. Sujetos a confirmación de stock.</div></div>
+  </footer>
+
+  <!-- Carrito -->
+  <div class="velo" id="velo" hidden></div>
+  <aside class="carro" id="carro" aria-hidden="true" aria-label="Carrito">
+    <div class="carro__head">
+      <h2>Tu carrito</h2>
+      <button class="carro__cerrar" id="cerrarCarro" aria-label="Cerrar">×</button>
+    </div>
+    <div class="carro__items" id="carroItems"></div>
+    <div class="carro__pie">
+      <div class="carro__total"><span>Total</span><strong id="carroTotal">$0</strong></div>
+      <label class="campo"><span>Tu nombre (opcional)</span><input id="cNombre" autocomplete="name"></label>
+      <label class="campo"><span>Comuna / ciudad (opcional)</span><input id="cComuna" autocomplete="address-level2"></label>
+      <button class="btn btn--wa" id="enviarWa" disabled>
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.7-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3z"/></svg>
+        Enviar pedido por WhatsApp
+      </button>
+      <button class="btn btn--link" id="vaciarCarro">Vaciar carrito</button>
+    </div>
+  </aside>
+
+  <a class="wa-flotante js-wa-link" href="#" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+    <svg viewBox="0 0 24 24" width="30" height="30"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.7-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3z"/></svg>
+  </a>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <!-- Si cambias un archivo .js o .css, sube el número ?v= para que los visitantes vean la versión nueva -->
+  <script src="js/config.js?v=3"></script>
+  <script src="js/seguimiento.js?v=4"></script>
+  <script src="js/vehiculos.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
+</body>
+</html>

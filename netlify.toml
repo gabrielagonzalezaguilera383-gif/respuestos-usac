@@ -1,0 +1,10 @@
+# Netlify publica solo los archivos de la web (no apps-script, instrucciones ni notas internas).
+[build]
+  command = "rm -rf dist && mkdir dist && cp -r index.html admin.html robots.txt css js data dist/"
+  publish = "dist"
+
+[[headers]]
+  for = "/admin*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
