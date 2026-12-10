@@ -505,3 +505,30 @@ function probarPanel() {
   var r = calcularPanel_(desde, hasta);
   Logger.log(JSON.stringify({ resumen: r.resumen, funnel: r.funnel }, null, 2));
 }
+
+// =====================================================================
+//  PÁGINAS DE CADA REPUESTO + SITEMAP: actualización diaria en Netlify
+//  1) En Netlify crea un "Build hook" y copia su link.
+//  2) Aquí: Configuración del proyecto (⚙) > Propiedades del script >
+//     agrega NETLIFY_HOOK con ese link.
+//  3) Ejecuta una vez instalarActualizacionDiaria (pide permiso para
+//     conectarse a servicios externos: acéptalo).
+// =====================================================================
+
+/** Pide a Netlify que regenere las páginas de repuestos y el sitemap con la Sheet actual. */
+function publicarPaginas() {
+  var hook = PropertiesService.getScriptProperties().getProperty('NETLIFY_HOOK');
+  if (!hook) throw new Error('Falta la propiedad NETLIFY_HOOK (link del Build hook de Netlify).');
+  var r = UrlFetchApp.fetch(hook, { method: 'post', payload: '{}', contentType: 'application/json', muteHttpExceptions: true });
+  Logger.log('Netlify respondió ' + r.getResponseCode() + (r.getResponseCode() === 200 ? ': publicación en camino (~1-2 min).' : ''));
+}
+
+/** Programa publicarPaginas todos los días entre 4 y 5 AM (hora de Chile). Ejecutar una sola vez. */
+function instalarActualizacionDiaria() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'publicarPaginas') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('publicarPaginas').timeBased().everyDays(1).atHour(4).inTimezone(ZONA).create();
+  publicarPaginas(); // y publica ahora mismo para probar
+  Logger.log('Listo: se actualizará todos los días a las 4 AM.');
+}

@@ -105,3 +105,16 @@ js/app.js             Buscador, filtros, carrito y pedido por WhatsApp
 data/muestra.json     Datos de ejemplo (se usan mientras urlDatos esté vacío)
 apps-script/Code.gs   Script que va dentro de la Google Sheet
 ```
+
+## Página de cada repuesto y sitemap (Google)
+
+Cada repuesto tiene su propia página, por ejemplo `/repuesto/kit-embrague-completo-rav4-.../`, con título, precio, OEM y datos de producto para Google. La lista de todas está en https://repuestos-usac.netlify.app/sitemap.xml.
+
+- Las genera `scripts/generar.py` cada vez que Netlify publica, leyendo la Sheet en ese momento.
+- **Actualización diaria (una sola vez):**
+  1. Netlify → proyecto *repuestos-usac* → **Project configuration → Build & deploy → Build hooks → Add build hook** (nombre: `Sheet diaria`, rama `main`) → copia el link.
+  2. Apps Script → pega de nuevo todo `apps-script/Code.gs` → ⚙️ Configuración del proyecto → Propiedades de la secuencia de comandos → agrega `NETLIFY_HOOK` con ese link.
+  3. Elige la función `instalarActualizacionDiaria` → **Ejecutar** → acepta los permisos. Desde ahí se regenera sola todos los días a las 4 AM.
+  - Para publicar al tiro tras un cambio grande: ejecuta `publicarPaginas`.
+- **Google Search Console:** agrega el sitio y envía `sitemap.xml` en *Sitemaps* para que Google lo lea antes.
+- Probar en el computador: `python scripts/generar.py` (crea `dist/`).
