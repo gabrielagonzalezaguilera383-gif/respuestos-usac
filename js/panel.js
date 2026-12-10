@@ -280,9 +280,14 @@
   function iniciar() {
     if (!API) { document.body.innerHTML = '<p style="padding:40px">Falta configurar <code>urlDatos</code> en js/config.js</p>'; return; }
 
+    // "Mostrar contraseña": deja ver lo escrito para revisar que esté bien
+    $('verClave').addEventListener('change', function () {
+      $('clave').type = this.checked ? 'text' : 'password';
+    });
     $('formLogin').addEventListener('submit', function (ev) {
       ev.preventDefault();
       setClave($('clave').value, $('recordar').checked);
+      $('verClave').checked = false; $('clave').type = 'password'; // al entrar se vuelve a ocultar
       $('btnEntrar').disabled = true; $('btnEntrar').textContent = 'Entrando…';
       mostrarApp();
       cargar().then(function () { $('btnEntrar').disabled = false; $('btnEntrar').textContent = 'Entrar'; $('clave').value = ''; });
