@@ -122,6 +122,16 @@
     $('menuCategorias').innerHTML = '<a href="#productos" data-cat="">Todo</a>' + cats.map(function (c) {
       return '<a href="#productos" data-cat="' + esc(c) + '">' + esc(c) + '</a>';
     }).join('');
+    // Marcas de auto (detectadas desde el título), de la que tiene más repuestos a la que tiene menos
+    var porMarca = {};
+    productos.forEach(function (p) { if (p.vMarca) porMarca[p.vMarca] = (porMarca[p.vMarca] || 0) + 1; });
+    $('gridMarcas').innerHTML = Object.keys(porMarca).sort(function (a, b) {
+      return porMarca[b] - porMarca[a] || ordenarEs(a, b);
+    }).map(function (m) {
+      return '<a href="#productos" class="marca" data-marca="' + esc(m) + '"><strong>' + esc(m) + '</strong>' +
+        '<span>' + porMarca[m] + (porMarca[m] === 1 ? ' repuesto' : ' repuestos') + '</span></a>';
+    }).join('');
+
     $('megaGrid').innerHTML =
       '<a href="#productos" class="mega__item mega__item--todo" data-cat="">' + iconoCategoria('') +
         '<div><strong>Ver todo</strong><span>' + productos.length + ' repuestos</span></div></a>' +
@@ -280,6 +290,10 @@
   function marcarMenu(cat) {
     Array.prototype.forEach.call(document.querySelectorAll('#menuCategorias a, #megaGrid a, #gridCategorias a'), function (a) {
       a.classList.toggle('activo', a.getAttribute('data-cat') === cat);
+    });
+    var marca = $('fMarca').value;
+    Array.prototype.forEach.call(document.querySelectorAll('#gridMarcas a'), function (a) {
+      a.classList.toggle('activo', a.getAttribute('data-marca') === marca);
     });
   }
 
@@ -446,9 +460,17 @@
         });
         return;
       }
-      var el = ev.target.closest('[data-cat],[data-agregar],[data-quitar],[data-mas],[data-menos],[data-quitar-item]');
+      var el = ev.target.closest('[data-cat],[data-marca],[data-agregar],[data-quitar],[data-mas],[data-menos],[data-quitar-item]');
       if (!el) return;
-      if (el.hasAttribute('data-cat')) {
+      if (el.hasAttribute('data-marca')) {
+        // Elegir la misma marca otra vez la quita (vuelve a todas)
+        ev.preventDefault();
+        var m = el.getAttribute('data-marca');
+        $('fMarca').value = $('fMarca').value === m ? '' : m;
+        $('fModelo').value = '';
+        actualizarModelos(); actualizarAnios();
+        aplicar(true);
+      } else if (el.hasAttribute('data-cat')) {
         ev.preventDefault();
         $('fCategoria').value = el.getAttribute('data-cat');
         aplicar(true);

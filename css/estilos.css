@@ -158,6 +158,16 @@ button { -webkit-tap-highlight-color: transparent; }
 .cat.activo { border-color: var(--rojo); box-shadow: inset 0 -3px 0 var(--rojo); }
 .cat.activo .icono { color: var(--rojo); }
 
+/* Marcas de auto: tarjetas compactas deslizables en celular, grilla en escritorio */
+.seccion__head--marcas { margin-top: 22px; }
+.grid-marcas { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px 6px; }
+.grid-marcas::-webkit-scrollbar { display: none; }
+.marca { flex: 0 0 auto; min-width: 104px; min-height: 58px; scroll-snap-align: start; display: flex; flex-direction: column; justify-content: center; padding: 8px 14px; border: 1.5px solid var(--gris-300); border-left: 5px solid var(--negro); border-radius: var(--radio); background: #fff; text-decoration: none; transition: border-color .15s, box-shadow .15s; }
+.marca strong { font-family: var(--titulos); font-weight: 800; font-size: 19px; line-height: 1.05; text-transform: uppercase; letter-spacing: .3px; }
+.marca span { font-size: 12px; color: var(--gris-600); }
+.marca:hover { border-color: var(--rojo); }
+.marca.activo { border-color: var(--rojo); border-left-color: var(--rojo); box-shadow: 0 0 0 2px rgba(215,25,32,.15); }
+
 /* ---------- Resultados ---------- */
 .barra-resultados { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
 .barra-resultados .titulo-seccion { margin: 0; flex-basis: 100%; }
@@ -331,6 +341,12 @@ button { -webkit-tap-highlight-color: transparent; }
   .cat span { font-size: 13px; }
   .cat:hover { border-color: var(--rojo); transform: translateY(-3px); box-shadow: var(--sombra); }
   .cat:hover .icono { color: var(--rojo); }
+  .seccion__head--marcas { margin-top: 36px; }
+  .grid-marcas { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; overflow: visible; margin: 0; padding: 0; }
+  .marca { min-height: 68px; padding: 10px 16px; }
+  .marca strong { font-size: 22px; }
+  .marca span { font-size: 13px; }
+  .marca:hover { box-shadow: var(--sombra); }
 
   .card { transition: transform .15s, box-shadow .15s; }
   .card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(17,18,20,.14); }
