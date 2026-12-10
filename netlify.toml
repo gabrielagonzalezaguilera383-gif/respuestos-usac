@@ -1,10 +1,21 @@
-# Netlify publica solo los archivos de la web (no apps-script, instrucciones ni notas internas).
+# Al publicar, Netlify ejecuta scripts/generar.py: copia la tienda a dist/ y crea
+# una página por repuesto (/repuesto/...), sitemap.xml y robots.txt.
+# Solo se publica dist/ (nunca apps-script/, instrucciones ni notas internas).
 [build]
-  command = "rm -rf dist && mkdir dist && cp -r index.html admin.html robots.txt css js data dist/"
+  command = "python3 scripts/generar.py"
   publish = "dist"
+
+[build.environment]
+  PYTHON_VERSION = "3.12"
 
 [[headers]]
   for = "/admin*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
+
+# Las páginas de repuestos y el sitemap cambian a diario: que el navegador pregunte siempre
+[[headers]]
+  for = "/repuesto/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"

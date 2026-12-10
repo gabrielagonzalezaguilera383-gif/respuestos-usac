@@ -266,6 +266,47 @@ button { -webkit-tap-highlight-color: transparent; }
 .carro__total strong { font-family: var(--titulos); font-size: 30px; }
 .carro__datos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
+/* ---------- Página de cada repuesto (/repuesto/...) ---------- */
+.pag-ficha { padding-bottom: 0; }
+.header--ficha { top: calc(var(--alto-logo) * -1); }
+.header--ficha .header__in { position: relative; }
+.btn-carro--ficha { display: flex; position: absolute; right: 16px; top: 6px; border: 0; padding: 8px; text-decoration: none; }
+.btn-carro--ficha .btn-carro__txt { display: none; }
+.ficha { padding-top: 12px; padding-bottom: 32px; }
+.migas { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; color: var(--gris-600); margin-bottom: 12px; }
+.migas a { color: var(--negro); font-weight: 600; text-underline-offset: 3px; }
+.migas span[aria-current] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.ficha__grid { display: grid; gap: 16px; }
+.ficha__media { position: relative; aspect-ratio: 16 / 10; display: grid; place-items: center; border-radius: var(--radio); background: linear-gradient(145deg, #f7f7f8, #e9eaed); border-bottom: 4px solid var(--rojo); }
+.ficha__media .icono { width: 34%; height: auto; color: var(--gris-900); opacity: .85; }
+.ficha__titulo { font-family: var(--titulos); font-weight: 800; font-size: 28px; line-height: 1.05; text-transform: uppercase; margin: 2px 0 12px; }
+.ficha__datos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 16px; }
+.ficha__datos div { background: var(--gris-100); border-radius: 8px; padding: 8px 12px; min-width: 0; }
+.ficha__datos dt { font-size: 12px; font-weight: 600; color: var(--gris-600); }
+.ficha__datos dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.ficha__precio { font-family: var(--titulos); font-weight: 800; font-size: 38px; line-height: 1; margin: 0; }
+.ficha__precio--consultar { font-size: 28px; color: var(--gris-600); }
+.ficha__nota { margin: 4px 0 16px; font-size: 14px; color: var(--gris-600); }
+.ficha__acciones { display: grid; gap: 10px; }
+.ficha__acciones .btn { width: 100%; min-height: 50px; }
+.ficha__plus { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 6px; font-size: 15px; }
+.ficha__plus li::before { content: ''; display: inline-block; width: 9px; height: 9px; background: var(--rojo); margin-right: 10px; transform: skewX(-10deg); }
+.ficha__rel { margin-top: 36px; }
+.rel-grid { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px 6px; }
+.rel-grid::-webkit-scrollbar { display: none; }
+.rel { flex: 0 0 200px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 4px; padding: 12px; border: 1.5px solid var(--gris-300); border-radius: var(--radio); text-decoration: none; background: #fff; }
+.rel:hover { border-color: var(--rojo); }
+.rel__cat { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--rojo); }
+.rel strong { font-size: 14px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.rel b { margin-top: auto; font-family: var(--titulos); font-size: 20px; }
+.pag-ficha .toast { bottom: 16px; }
+.toast a { color: #fff; text-decoration: underline; margin-left: 6px; }
+.card__titulo a { text-decoration: none; }
+.card__titulo a:hover { color: var(--rojo); text-decoration: underline; }
+.card__titulo a::after { content: ''; position: absolute; inset: 0; } /* toda la imagen + título llevan a la página */
+.card { position: relative; }
+.card .btn, .card a.btn { position: relative; z-index: 1; }
+
 /* ---------- Barra inferior del celular ---------- */
 .nav-movil { position: fixed; left: 0; right: 0; bottom: 0; z-index: 55; display: grid; grid-template-columns: repeat(5, 1fr);
   height: calc(var(--alto-nav) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: #fff; border-top: 1px solid var(--gris-300); box-shadow: 0 -4px 16px rgba(0,0,0,.08); }
@@ -364,6 +405,17 @@ button { -webkit-tap-highlight-color: transparent; }
 
   .footer__in { grid-template-columns: 1fr 1fr; gap: 32px; padding-top: 48px; padding-bottom: 40px; }
   .footer__in > div:first-child { grid-column: 1 / -1; }
+
+  /* Página de cada repuesto */
+  .header--ficha { top: 0; }
+  .btn-carro--ficha { position: relative; right: auto; top: auto; border: 2px solid var(--gris-900); padding: 8px 14px; }
+  .btn-carro--ficha .btn-carro__txt { display: inline; }
+  .ficha { padding-top: 20px; padding-bottom: 56px; }
+  .ficha__grid { grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+  .ficha__media { aspect-ratio: 4 / 3; position: sticky; top: 100px; }
+  .ficha__titulo { font-size: 38px; }
+  .ficha__acciones { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+  .rel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); overflow: visible; margin: 0; padding: 0; }
 }
 
 /* =====================================================================
